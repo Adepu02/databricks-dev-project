@@ -1,0 +1,45 @@
+
+bundle:
+  name: finance_advanced_etl
+
+targets:
+  dev:
+    default: true
+
+resources:
+  jobs:
+    finance_job:
+      name: finance_streaming_pipeline
+
+      job_clusters:
+        - job_cluster_key: serverless_cluster
+          new_cluster:
+            spark_version: "14.1.x-scala2.12"
+            node_type_id: "Standard_E16s_v3"
+            num_workers: 2
+            spark_conf:
+              "spark.databricks.cluster.profile": "serverless"
+              "spark.databricks.repl.allowedLanguages": "python,sql"
+
+      tasks:
+        - task_key: bronze
+          job_cluster_key: serverless_cluster
+          spark_python_task:
+            python_file: src/main.py
+            parameters: ["bronze"]
+
+        - task_key: silver
+          depends_on:
+            - task_key: bronze
+          job_cluster_key: serverless_cluster
+          spark_python_task:
+            python_file: src/main.py
+            parameters: ["silver"]
+
+        - task_key: gold
+          depends_on:
+            - task_key: silver
+          job_cluster_key: serverless_cluster
+          spark_python_task:
+            python_file: src/main.py
+            parameters: ["gold"]

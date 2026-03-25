@@ -1,0 +1,13 @@
+# config/config.yml
+
+databricks:
+  host: "https://<your-workspace>.cloud.databricks.com"  
+  token: "<your-personal-access-token>"                   
+  catalog: "main"                                        
+  schema: "finance"                                      
+  cluster_id: "<your-cluster-id>"                        
+
+lakehouse:
+  bronze_layer: "bronze_bank_data"                      
+  silver_layer: "silver_bank_data"                   
+  gold_layer: "gold_bank_data"                           
